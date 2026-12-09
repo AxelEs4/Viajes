@@ -9,6 +9,7 @@ def main():
     if not CRUDUsuario.existe_username("admin"):
         print("No se encontró un administrador semilla. Creando uno...")
         os.system("python seed_admin.py")
+        ingresar_usuario()
     else:
         print("Administrador semilla ya existe.")
         ingresar_usuario()
@@ -25,9 +26,13 @@ def ingresar_usuario():
         if opcion == "1":
             username = input("Ingrese su nombre de usuario: ")
             password = getpass("Ingrese su contraseña: ")
-            UsuarioMenu.login(username, password)
+            usuario = UsuarioMenu.login(username, password)
+            if usuario:
+                UsuarioMenu.menuUsuario(usuario)
+            else:
+                print("Usuario o contraseña incorrectos.")
         elif opcion == "2":
-            UsuarioMenu.registrar_usuario()
+            UsuarioMenu.agregarUsuario()
     except Exception as e:
         print(f"Error al mostrar el menú: {e}")
 

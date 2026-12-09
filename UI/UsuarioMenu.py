@@ -219,3 +219,40 @@ def login(username, password):
         return None
 
     return usuario
+
+
+def menuUsuario(usuario):
+    import UI.DestinoMenu as DestinoMenu
+    import UI.PaqueteTuristicoMenu as PaqueteTuristicoMenu
+    import UI.ReservasMenu as ReservasMenu
+
+    rol = str(usuario.rol or "").strip().upper()
+    es_admin = rol in ("ADMIN", "ADMINISTRADOR")
+    while True:
+        print("\n----Menú principal----")
+        if es_admin:
+            print("1. Administrar destinos")
+            print("2. Administrar paquetes turísticos")
+            print("3. Administrar reservas")
+        else:
+            print("1. Consultar destinos disponibles")
+            print("2. Consultar paquetes disponibles")
+            print("3. Mis reservas")
+        print("0. Cerrar sesión")
+        opcion = input("Seleccione una opción: ").strip()
+        if opcion == "1":
+            if es_admin:
+                DestinoMenu.menuDestinos()
+            else:
+                DestinoMenu.mostrarDestinos(disponibles=True)
+        elif opcion == "2":
+            if es_admin:
+                PaqueteTuristicoMenu.menuPaquetes()
+            else:
+                PaqueteTuristicoMenu.mostrarPaquetes(disponibles=True)
+        elif opcion == "3":
+            ReservasMenu.menuReservas(usuario.id_usuario, usuario.rol)
+        elif opcion == "0":
+            return
+        else:
+            print("Opción no válida.")
