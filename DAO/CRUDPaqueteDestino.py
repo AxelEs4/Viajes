@@ -1,6 +1,6 @@
 from DAO.Conexion import Conexion
 from DTO.PaquetesDestino import PaquetesDestino
-from Utils.Validaciones import validar_destino_disponible
+from Utils.Validaciones import validar_destino_disponible, validar_ids_destinos
 
 host = "localhost"
 user = "userempresa"
@@ -63,6 +63,18 @@ def eliminar(paquete, destino=None):
     id_paquete, id_destino = _ids(paquete, destino)
     con = Conexion(host, user, password, db)
     try:
+        cursor = con.ejecuta_query(
+            "SELECT id_destino FROM paquete_destino "
+            "WHERE id_paquete=%s FOR UPDATE",
+            (id_paquete,),
+        )
+        ids_destinos = [fila["id_destino"] for fila in cursor.fetchall()]
+        if id_destino not in ids_destinos:
+            return False
+        validar_ids_destinos(
+            [id for id in ids_destinos if id != id_destino]
+        )
+
         cursor = con.ejecuta_query(
             "DELETE FROM paquete_destino WHERE id_paquete=%s AND id_destino=%s",
             (id_paquete, id_destino),

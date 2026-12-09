@@ -7,7 +7,7 @@ from DTO.Admin import Administrador
 from DTO.Cliente import Cliente
 
 
-def agregarUsuario():
+def agregarUsuario(permitir_administrador=False):
     print("----Agregar Usuario----")
     while True:
         nombre = input("Ingrese el nombre del usuario: ")
@@ -35,10 +35,10 @@ def agregarUsuario():
             print("El correo debe contener '@' y un dominio válido. Intente nuevamente.")
     while True:
         telefono = input("Ingrese el teléfono del usuario: ")
-        if telefono.isdigit():
+        if CRUDUsuario.validar_telefono(telefono):
             break
         else:
-            print("El teléfono debe contener solo números. Intente nuevamente.")
+            print("El teléfono debe tener exactamente 8 dígitos. Intente nuevamente.")
     while True:
         getpass1 = getpass("Ingrese la contraseña del usuario: ")
         getpass2 = getpass("Confirme la contraseña del usuario: ")
@@ -52,16 +52,20 @@ def agregarUsuario():
         if valido:
             break
         print("La contreseña debe tener al menos 8 caracteres, una letra mayúscula, una letra minúscula y un número. Intente nuevamente.")
-    while True:
-        rol = int(input("Ingrese el rol del usuario (1 para administrador, 2 para cliente): "))
-        if rol == 1:
-            rol = "administrador"
-            break
-        elif rol == 2:
-            rol = "cliente"
-            break
-        else:
-            print("El rol debe ser 1 para administrador o 2 para cliente. Intente nuevamente.")
+    if permitir_administrador:
+        while True:
+            rol = input(
+                "Ingrese el rol del usuario (1 para administrador, 2 para cliente): "
+            ).strip()
+            if rol == "1":
+                rol = "administrador"
+                break
+            elif rol == "2":
+                rol = "cliente"
+                break
+            print("El rol debe ser 1 para administrador o 2 para cliente.")
+    else:
+        rol = "cliente"
 
     clase_usuario = Administrador if rol == "administrador" else Cliente
     usuario = clase_usuario(
@@ -98,7 +102,7 @@ def buscarUsuario():
 
 def mostrarUsuarios():
     print("----Lista de Usuarios----")
-    usuarios = CRUDUsuario.consultar(Usuario())
+    usuarios = CRUDUsuario.consultar_todos()
     if usuarios:
         for usuario in usuarios:
             print(f"ID: {usuario.id_usuario}, Usuario: {usuario.username}, Nombre: {usuario.nombre}, Correo: {usuario.correo}, Teléfono: {usuario.telefono}, Rol: {usuario.rol}")
@@ -142,10 +146,10 @@ def modificarUsuario():
             print("El correo debe contener '@' y un dominio válido. Intente nuevamente.")
     while True:
         telefono = input("Ingrese el nuevo teléfono del usuario: ")
-        if telefono.isdigit():
+        if CRUDUsuario.validar_telefono(telefono):
             break
         else:
-            print("El teléfono debe contener solo números. Intente nuevamente.")
+            print("El teléfono debe tener exactamente 8 dígitos. Intente nuevamente.")
     while True:
         clave_hash = getpass("Ingrese la nueva contraseña del usuario: ")
         if CRUDUsuario.validar_contrasena(clave_hash):
@@ -181,10 +185,13 @@ def modificarUsuario():
         print("Error al modificar el usuario.")
 
 
-def eliminarUsuario():
+def eliminarUsuario(id_usuario_actual=None):
     print("----Eliminar Usuario----")
     mostrarUsuarios()
     id_usuario = input("Ingrese el ID del usuario a eliminar: ")
+    if str(id_usuario) == str(id_usuario_actual):
+        print("No puede eliminar la cuenta con la que inició sesión.")
+        return
     usuario_existente = CRUDUsuario.consultar(id_usuario)
 
     if not usuario_existente:
@@ -221,38 +228,3 @@ def login(username, password):
     return usuario
 
 
-def menuUsuario(usuario):
-    import UI.DestinoMenu as DestinoMenu
-    import UI.PaqueteTuristicoMenu as PaqueteTuristicoMenu
-    import UI.ReservasMenu as ReservasMenu
-
-    rol = str(usuario.rol or "").strip().upper()
-    es_admin = rol in ("ADMIN", "ADMINISTRADOR")
-    while True:
-        print("\n----Menú principal----")
-        if es_admin:
-            print("1. Administrar destinos")
-            print("2. Administrar paquetes turísticos")
-            print("3. Administrar reservas")
-        else:
-            print("1. Consultar destinos disponibles")
-            print("2. Consultar paquetes disponibles")
-            print("3. Mis reservas")
-        print("0. Cerrar sesión")
-        opcion = input("Seleccione una opción: ").strip()
-        if opcion == "1":
-            if es_admin:
-                DestinoMenu.menuDestinos()
-            else:
-                DestinoMenu.mostrarDestinos(disponibles=True)
-        elif opcion == "2":
-            if es_admin:
-                PaqueteTuristicoMenu.menuPaquetes()
-            else:
-                PaqueteTuristicoMenu.mostrarPaquetes(disponibles=True)
-        elif opcion == "3":
-            ReservasMenu.menuReservas(usuario.id_usuario, usuario.rol)
-        elif opcion == "0":
-            return
-        else:
-            print("Opción no válida.")

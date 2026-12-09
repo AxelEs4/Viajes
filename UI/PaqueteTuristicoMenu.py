@@ -25,9 +25,6 @@ def _leer_destinos(prompt, actuales=None):
             return actuales
         try:
             ids = [parte.strip() for parte in valor.split(",") if parte.strip()]
-            if not ids:
-                print("Ingrese al menos un ID de destino.")
-                continue
             return validar_ids_destinos(ids)
         except ValueError as error:
             print("Lista de destinos no válida: {0}".format(error))

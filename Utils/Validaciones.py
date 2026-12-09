@@ -92,6 +92,8 @@ def validar_ids_destinos(destinos):
             raise ValueError("Cada destino debe tener un identificador válido")
         if id_destino not in ids:
             ids.append(id_destino)
+    if len(ids) < 2:
+        raise ValueError("El paquete debe incluir al menos dos destinos distintos")
     return ids
 
 
