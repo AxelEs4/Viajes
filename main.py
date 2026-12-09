@@ -26,6 +26,8 @@ def ingresar_usuario():
             username = input("Ingrese su nombre de usuario: ")
             password = getpass("Ingrese su contraseña: ")
             UsuarioMenu.login(username, password)
+        elif opcion == "2":
+            UsuarioMenu.registrar_usuario()
     except Exception as e:
         print(f"Error al mostrar el menú: {e}")
 
