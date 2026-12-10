@@ -1,6 +1,7 @@
 import DAO.CRUDDestinos as CRUDDestinos
 from DTO.Destinos import Destino
-from Utils.Validaciones import validar_costo
+import Utils.Validaciones as Validaciones
+import os
 
 
 def _leer_id(prompt):
@@ -31,7 +32,9 @@ def _leer_costo(prompt, actual=None):
 
 def _mostrar(destinos):
     if not destinos:
+        os.system("cls")
         print("No se encontraron destinos.")
+        input("Presione Enter para continuar...")
         return
     for destino in destinos:
         estado = "Disponible" if destino.disponibilidad else "No disponible"
@@ -48,19 +51,22 @@ def _mostrar(destinos):
 
 
 def mostrarDestinos(disponibles=False):
-    print("----Lista de destinos disponibles----" if disponibles else "----Lista de destinos----")
     try:
+        os.system("cls")
+        print("----Lista de destinos disponibles----" if disponibles else "----Lista de destinos----")
         destinos = (
             CRUDDestinos.consultar_disponibles()
             if disponibles
             else CRUDDestinos.consultar_todos()
         )
         _mostrar(destinos)
+        input("Presione Enter para continuar...")
     except Exception as error:
         print("No se pudieron consultar los destinos: {0}".format(error))
 
 
 def buscarDestino():
+    os.system("cls")
     print("----Buscar destino----")
     id_destino = _leer_id("Ingrese el ID del destino: ")
     try:
@@ -74,8 +80,15 @@ def buscarDestino():
 
 
 def agregarDestino():
+    os.system("cls")
     print("----Agregar destino----")
-    nombre = input("Ingrese el nombre del destino: ").strip()
+    while True:
+        nombre = input("Ingrese el nombre del destino: ").strip()
+        try:
+            Validaciones.validar_nombre(nombre)
+            break
+        except ValueError as error:
+            print("{0}. Intente nuevamente.".format(error))
     descripcion = input("Ingrese una descripción: ").strip()
     actividades = input("Ingrese las actividades: ").strip()
     costo_base = _leer_costo("Ingrese el costo base: ")
@@ -100,10 +113,19 @@ def agregarDestino():
 
 
 def modificarDestino():
-    print("----Modificar destino----")
-    mostrarDestinos()
-    id_destino = _leer_id("Ingrese el ID del destino a modificar: ")
     try:
+        os.system("cls")
+        print("----Modificar destino----")
+        mostrarDestinos()
+        print("Ingrese '0' para cancelar la operación.")
+        id_destino = _leer_id("Ingrese el ID del destino a modificar: ")
+        id_destino = int(id_destino)
+        if id_destino() != int:
+            print("ID inválido. Debe ser un número entero.")
+            return
+        elif id_destino == 0:
+            print("Operación cancelada.")
+            return
         existente = CRUDDestinos.consultar(id_destino)
         if not existente:
             print("Destino no encontrado.")
@@ -148,6 +170,7 @@ def modificarDestino():
 
 
 def eliminarDestino():
+    os.system("cls")
     print("----Eliminar destino----")
     mostrarDestinos()
     id_destino = _leer_id("Ingrese el ID del destino a eliminar: ")
@@ -171,6 +194,7 @@ def eliminarDestino():
 
 def menuDestinos():
     while True:
+        os.system("cls")
         print("\n----Menú de destinos----")
         print("1. Agregar destino")
         print("2. Mostrar destinos")

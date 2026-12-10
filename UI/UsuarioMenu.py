@@ -1,28 +1,32 @@
 from getpass import getpass
-
+import os
 import bcrypt
 import bcrypt
 import DAO.CRUDUsuario as CRUDUsuario
 from DTO.Admin import Administrador
 from DTO.Cliente import Cliente
+import Utils.Validaciones as Validaciones
 
 
 def agregarUsuario(permitir_administrador=False):
+    os.system("cls")
     print("----Agregar Usuario----")
     while True:
-        nombre = input("Ingrese el nombre del usuario: ")
-        if nombre.isalpha():
+        nombre = input("Ingrese el nombre del usuario: ").strip()
+        try:
+            Validaciones.validar_nombre(nombre)
             break
-        else:
-            print("El nombre debe contener solo letras. Intente nuevamente.")
+        except ValueError as error:
+            print("{0}. Intente nuevamente.".format(error))
     while True:
-        apellido = input("Ingrese el apellido del usuario: ")
-        if apellido.isalpha():
+        apellido = input("Ingrese el apellido del usuario: ").strip()
+        try:
+            Validaciones.validar_nombre(apellido)
             break
-        else:
-            print("El apellido debe contener solo letras. Intente nuevamente.")
+        except ValueError as error:
+            print("{0}. Intente nuevamente.".format(error))
     while True:
-        username = input("Ingrese el nombre de usuario: ").strip()
+        username = input("Ingrese el nombre de la cuenta del usuario con la que iniciará sesión: ").strip()
         if username and not CRUDUsuario.existe_username(username):
             break
         print("El nombre de usuario está vacío o ya existe. Intente nuevamente.")
@@ -86,6 +90,7 @@ def agregarUsuario(permitir_administrador=False):
 
 
 def buscarUsuario():
+    os.system("cls")
     print("----Buscar Usuario----")
     correo = input("Ingrese el correo del usuario: ").strip()
     usuario = CRUDUsuario.consultar_por_correo(correo)
@@ -101,6 +106,7 @@ def buscarUsuario():
 
 
 def mostrarUsuarios():
+    os.system("cls")
     print("----Lista de Usuarios----")
     usuarios = CRUDUsuario.consultar_todos()
     if usuarios:
@@ -111,6 +117,7 @@ def mostrarUsuarios():
 
 
 def modificarUsuario():
+    os.system("cls")
     print("----Modificar Usuario----")
     mostrarUsuarios()
     id_usuario = input("Ingrese el ID del usuario a modificar: ")
@@ -133,7 +140,7 @@ def modificarUsuario():
         else:
             print("El apellido debe contener solo letras. Intente nuevamente.")
     while True:
-        username = input("Ingrese el nuevo nombre de usuario: ").strip()
+        username = input("Ingrese el nuevo nombre de la cuenta del Usuario: ").strip()
         if username:
             break
         print("El nombre de usuario no puede estar vacío.")
@@ -186,6 +193,7 @@ def modificarUsuario():
 
 
 def eliminarUsuario(id_usuario_actual=None):
+    os.system("cls")
     print("----Eliminar Usuario----")
     mostrarUsuarios()
     id_usuario = input("Ingrese el ID del usuario a eliminar: ")

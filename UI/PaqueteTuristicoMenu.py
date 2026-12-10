@@ -1,6 +1,12 @@
 import DAO.CRUDPaqueteTuristico as CRUDPaqueteTuristico
 from DTO.PaqueteTuristico import PaqueteTuristico
-from Utils.Validaciones import validar_ids_destinos
+from Utils.Validaciones import (
+    validar_fecha_no_pasada,
+    validar_ids_destinos,
+    validar_nombre,
+)
+import UI.DestinoMenu as DestinoMenu
+import os
 
 
 def _leer_entero(prompt, minimo=1, actual=None):
@@ -30,9 +36,22 @@ def _leer_destinos(prompt, actuales=None):
             print("Lista de destinos no válida: {0}".format(error))
 
 
+def _leer_fecha(prompt, actual=None):
+    while True:
+        valor = input(prompt).strip()
+        if not valor and actual is not None:
+            valor = actual
+        try:
+            return validar_fecha_no_pasada(valor)
+        except ValueError as error:
+            print("Fecha no válida: {0}. Intente nuevamente.".format(error))
+
+
 def _mostrar(paquetes):
+    os.system("cls")
     if not paquetes:
         print("No se encontraron paquetes turísticos.")
+        input("Presione Enter para continuar...")
         return
     for paquete in paquetes:
         print(
@@ -54,6 +73,7 @@ def _mostrar(paquetes):
 
 
 def mostrarPaquetes(disponibles=False):
+    os.system("cls")
     print("----Lista de paquetes turísticos----")
     try:
         paquetes = (
@@ -62,17 +82,21 @@ def mostrarPaquetes(disponibles=False):
             else CRUDPaqueteTuristico.consultar_todos()
         )
         _mostrar(paquetes)
+        input("Presione Enter para continuar...")
     except Exception as error:
         print("No se pudieron consultar los paquetes: {0}".format(error))
 
 
 def buscarPaquete():
+    os.system("cls")
     print("----Buscar paquete turístico----")
+    mostrarPaquetes()
     id_paquete = _leer_entero("Ingrese el ID del paquete: ")
     try:
         paquete = CRUDPaqueteTuristico.consultar(id_paquete)
         if paquete:
             _mostrar([paquete])
+            input("Presione Enter para continuar...")
         else:
             print("Paquete no encontrado.")
     except Exception as error:
@@ -80,11 +104,19 @@ def buscarPaquete():
 
 
 def agregarPaquete():
+    os.system("cls")
     print("----Agregar paquete turístico----")
-    nombre = input("Ingrese el nombre del paquete: ").strip()
-    fecha_inicio = input("Ingrese la fecha de inicio (AAAA-MM-DD): ").strip()
-    fecha_fin = input("Ingrese la fecha de término (AAAA-MM-DD): ").strip()
+    while True:
+        nombre = input("Ingrese el nombre del paquete: ").strip()
+        try:
+            validar_nombre(nombre)
+            break
+        except ValueError as error:
+            print("{0}. Intente nuevamente.".format(error))
+    fecha_inicio = _leer_fecha("Ingrese la fecha de inicio (AAAA-MM-DD): ")
+    fecha_fin = _leer_fecha("Ingrese la fecha de término (AAAA-MM-DD): ")
     cupos = _leer_entero("Ingrese los cupos disponibles: ", minimo=0)
+    DestinoMenu.mostrarDestinos()
     print("Ingrese los IDs de destinos separados por coma.")
     destinos = _leer_destinos("IDs de destinos: ")
     try:
@@ -102,9 +134,11 @@ def agregarPaquete():
             print("No se pudo agregar el paquete.")
     except Exception as error:
         print("Error al agregar el paquete: {0}".format(error))
+    input("Presione Enter para continuar...")
 
 
 def modificarPaquete():
+    os.system("cls")
     print("----Modificar paquete turístico----")
     mostrarPaquetes()
     id_paquete = _leer_entero("Ingrese el ID del paquete a modificar: ")
@@ -115,17 +149,20 @@ def modificarPaquete():
             return
 
         nombre = input("Nuevo nombre [{0}]: ".format(existente.nombre)).strip()
-        fecha_inicio = input(
-            "Nueva fecha de inicio [{0}]: ".format(existente.fecha_inicio)
-        ).strip()
-        fecha_fin = input(
-            "Nueva fecha de término [{0}]: ".format(existente.fecha_fin)
-        ).strip()
+        fecha_inicio = _leer_fecha(
+            "Nueva fecha de inicio [{0}]: ".format(existente.fecha_inicio),
+            existente.fecha_inicio,
+        )
+        fecha_fin = _leer_fecha(
+            "Nueva fecha de término [{0}]: ".format(existente.fecha_fin),
+            existente.fecha_fin,
+        )
         cupos = _leer_entero(
             "Nuevos cupos disponibles [{0}]: ".format(existente.cupos_disponibles),
             minimo=0,
             actual=existente.cupos_disponibles,
         )
+        DestinoMenu.mostrarDestinos()
         print("Destinos actuales: {0}".format(", ".join(
             str(id_destino) for id_destino in existente.destinos
         )))
@@ -137,8 +174,8 @@ def modificarPaquete():
         paquete = PaqueteTuristico(
             id_paquete=id_paquete,
             nombre=nombre or existente.nombre,
-            fecha_inicio=fecha_inicio or existente.fecha_inicio,
-            fecha_fin=fecha_fin or existente.fecha_fin,
+            fecha_inicio=fecha_inicio,
+            fecha_fin=fecha_fin,
             costo_total=existente.costo_total,
             cupos_disponibles=cupos,
             destinos=destinos,
@@ -152,6 +189,7 @@ def modificarPaquete():
 
 
 def eliminarPaquete():
+    os.system("cls")
     print("----Eliminar paquete turístico----")
     mostrarPaquetes()
     id_paquete = _leer_entero("Ingrese el ID del paquete a eliminar: ")
@@ -175,6 +213,7 @@ def eliminarPaquete():
 
 def menuPaquetes():
     while True:
+        os.system("cls")
         print("\n----Menú de paquetes turísticos----")
         print("1. Agregar paquete")
         print("2. Mostrar todos los paquetes")

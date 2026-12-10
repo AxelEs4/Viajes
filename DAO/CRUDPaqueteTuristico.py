@@ -3,6 +3,7 @@ from DTO.PaqueteTuristico import PaqueteTuristico
 from Utils.Validaciones import (
     validar_cantidad_personas,
     validar_destinos_disponibles,
+    validar_fecha_no_pasada,
     validar_ids_destinos,
     validar_paquete,
 )
@@ -59,6 +60,8 @@ def _crear_paquete(con, fila):
 
 def agregar(t):
     fecha_inicio, fecha_fin, cupos = validar_paquete(t)
+    validar_fecha_no_pasada(fecha_inicio)
+    validar_fecha_no_pasada(fecha_fin)
     ids_destinos = validar_ids_destinos(t.destinos)
     con = Conexion(host, user, password, db)
     try:
@@ -94,6 +97,8 @@ def agregar(t):
 
 def modificar(t):
     fecha_inicio, fecha_fin, cupos = validar_paquete(t)
+    validar_fecha_no_pasada(fecha_inicio)
+    validar_fecha_no_pasada(fecha_fin)
     ids_destinos = validar_ids_destinos(t.destinos)
     con = Conexion(host, user, password, db)
     try:

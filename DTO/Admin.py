@@ -7,4 +7,4 @@ class Administrador(Usuario):
         super().__init__(**datos)
 
     def obtener_permisos(self):
-        return ["crud_usuarios", "crud_destinos", "crud_paquetes", "ver_reservas"]
+        return ["crud_usuarios", "crud_destinos", "crud_paquetes", "crud_reservas"]

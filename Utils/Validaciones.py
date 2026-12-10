@@ -59,6 +59,13 @@ def _normalizar_fecha(fecha):
     return datetime.strptime(fecha, "%Y-%m-%d").date()
 
 
+def validar_fecha_no_pasada(fecha):
+    fecha = _normalizar_fecha(fecha)
+    if fecha < date.today():
+        raise ValueError("La fecha no puede ser anterior a hoy")
+    return fecha
+
+
 def validar_paquete(paquete):
     if not paquete.nombre or not paquete.nombre.strip():
         raise ValueError("El nombre del paquete es obligatorio")
@@ -139,3 +146,7 @@ def validar_cupos_disponibles(disponibles, solicitados):
 def validar_cupos_no_negativos(cupos):
     if cupos < 0:
         raise ValueError("La cantidad de cupos no puede ser negativa")
+
+def validar_nombre(nombre):
+    if not nombre.isalpha():
+        raise ValueError("El nombre debe contener solo letras")

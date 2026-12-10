@@ -10,6 +10,7 @@ import UI.UsuarioMenu as UsuarioMenu
 
 def menu_admin(usuario):
     while True:
+        os.system("cls")
         print("\n----Menú de administrador----")
         print("1. Administrar usuarios")
         print("2. Administrar destinos")
@@ -33,6 +34,7 @@ def menu_admin(usuario):
 
 def menu_usuarios(usuario):
     while True:
+        os.system("cls")
         print("\n----Gestión de usuarios----")
         print("1. Registrar usuario")
         print("2. Mostrar usuarios")
@@ -62,6 +64,7 @@ def menu_usuarios(usuario):
 
 def menu_cliente(usuario):
     while True:
+        os.system("cls")
         print("\n----Menú de cliente----")
         print("1. Consultar destinos disponibles")
         print("2. Consultar paquetes disponibles")
@@ -92,6 +95,7 @@ def menu_por_rol(usuario):
 
 def ingresar_usuario():
     while True:
+        os.system("cls")
         print("\n----Viajes Aventura----")
         print("1. Iniciar sesión")
         print("2. Registrarse")
@@ -99,21 +103,26 @@ def ingresar_usuario():
         opcion = input("Seleccione una opción: ").strip()
 
         if opcion == "1":
+            os.system("cls")
+            print("----Iniciar Sesión----")
             username = input("Ingrese su nombre de usuario: ").strip()
             clave = getpass("Ingrese su contraseña: ")
             try:
                 usuario = UsuarioMenu.login(username, clave)
                 if usuario is None:
                     print("Usuario o contraseña incorrectos.")
+                    input("Presione Enter para continuar...")
                 else:
                     menu_por_rol(usuario)
             except Exception as error:
                 print("No se pudo iniciar sesión: {0}".format(error))
+                input("Presione Enter para continuar...")
         elif opcion == "2":
             try:
                 UsuarioMenu.agregarUsuario()
             except Exception as error:
                 print("No se pudo registrar el usuario: {0}".format(error))
+                input("Presione Enter para continuar...")
         elif opcion == "3":
             return
         else:

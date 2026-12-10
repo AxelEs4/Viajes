@@ -30,6 +30,7 @@ def _crear_reserva(fila):
         cantidad_personas=fila["cantidad_personas"],
         costo_final=fila["costo_final"],
         estado=fila["estado"],
+        nombre_usuario=fila.get("nombre_usuario"),
     )
 
 
@@ -109,13 +110,14 @@ def modificar(t):
         anterior = cursor.fetchone()
         if anterior is None:
             return False
+        if anterior["estado"] != "CONFIRMADA":
+            return False
 
         movimientos = {}
-        if anterior["estado"] == "CONFIRMADA":
-            movimientos[anterior["id_paquete"]] = (
-                movimientos.get(anterior["id_paquete"], 0)
-                + anterior["cantidad_personas"]
-            )
+        movimientos[anterior["id_paquete"]] = (
+            movimientos.get(anterior["id_paquete"], 0)
+            + anterior["cantidad_personas"]
+        )
         if estado_nuevo == "CONFIRMADA":
             movimientos[t.id_paquete] = (
                 movimientos.get(t.id_paquete, 0) - cantidad_nueva
@@ -244,9 +246,12 @@ def consultar_por_usuario(id_usuario):
     try:
         cursor = con.ejecuta_query(
             """
-            SELECT * FROM reservas
-            WHERE id_usuario=%s
-            ORDER BY fecha_reserva DESC, id_reserva DESC
+            SELECT reservas.*,
+                   CONCAT_WS(' ', usuarios.nombre, usuarios.apellido) AS nombre_usuario
+            FROM reservas
+            LEFT JOIN usuarios ON usuarios.id_usuario = reservas.id_usuario
+            WHERE reservas.id_usuario=%s
+            ORDER BY reservas.fecha_reserva DESC, reservas.id_reserva DESC
             """,
             (id_usuario,),
         )
@@ -259,7 +264,13 @@ def consultar_todos():
     con = Conexion(host, user, password, db)
     try:
         cursor = con.ejecuta_query(
-            "SELECT * FROM reservas ORDER BY fecha_reserva DESC, id_reserva DESC"
+            """
+            SELECT reservas.*,
+                   CONCAT_WS(' ', usuarios.nombre, usuarios.apellido) AS nombre_usuario
+            FROM reservas
+            LEFT JOIN usuarios ON usuarios.id_usuario = reservas.id_usuario
+            ORDER BY reservas.fecha_reserva DESC, reservas.id_reserva DESC
+            """
         )
         return [_crear_reserva(fila) for fila in cursor.fetchall()]
     finally:

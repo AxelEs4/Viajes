@@ -1,7 +1,7 @@
 import DAO.CRUDPaqueteTuristico as CRUDPaqueteTuristico
 import DAO.CRUDReservas as CRUDReservas
 from DTO.Reservas import Reserva
-
+import os
 
 def _leer_id(prompt):
     while True:
@@ -27,15 +27,17 @@ def _obtener_reservas(id_usuario=None, es_admin=False):
 
 
 def _mostrar(reservas):
+    os.system("cls")
     if not reservas:
         print("No se encontraron reservas.")
         return
     for reserva in reservas:
         print(
-            "ID: {0} | Usuario: {1} | Paquete: {2} | Fecha: {3} | "
-            "Personas: {4} | Costo: ${5:.2f} | Estado: {6}".format(
+            "ID: {0} | Usuario: {1} ({2}) | Paquete: {3} | Fecha: {4} | "
+            "Personas: {5} | Costo: ${6:.2f} | Estado: {7}".format(
                 reserva.reserva_id,
                 reserva.id_usuario,
+                reserva.nombre_usuario or "Nombre no disponible",
                 reserva.id_paquete,
                 reserva.fecha_reserva,
                 reserva.cantidad_personas,
@@ -43,6 +45,7 @@ def _mostrar(reservas):
                 reserva.estado,
             )
         )
+        input("Presione Enter para continuar...")
 
 
 def mostrarReservas(id_usuario=None, rol="CLIENTE"):
@@ -110,6 +113,9 @@ def modificarReserva(id_usuario=None, rol="ADMIN"):
         if reserva is None:
             print("Reserva no encontrada o sin permisos para modificarla.")
             return
+        if reserva.estado != "CONFIRMADA":
+            print("Solo se pueden modificar reservas confirmadas.")
+            return
 
         paquetes = CRUDPaqueteTuristico.consultar_disponibles()
         if paquetes:
@@ -160,6 +166,7 @@ def modificarReserva(id_usuario=None, rol="ADMIN"):
 
 def cancelarReserva(id_usuario):
     print("----Cancelar reserva----")
+    os.system("cls")    
     mostrarReservas(id_usuario, "CLIENTE")
     id_reserva = _leer_id("Ingrese el ID de la reserva a cancelar: ")
     try:
@@ -181,6 +188,7 @@ def cancelarReserva(id_usuario):
 
 def eliminarReserva():
     print("----Eliminar reserva----")
+    os.system("cls")
     mostrarReservas(rol="ADMIN")
     id_reserva = _leer_id("Ingrese el ID de la reserva a eliminar: ")
     try:
@@ -204,6 +212,7 @@ def eliminarReserva():
 def menuReservas(id_usuario=None, rol="CLIENTE"):
     es_admin = _es_administrador(rol)
     while True:
+        os.system("cls")
         print("\n----Menú de reservas----")
         print("1. Solicitar reserva" if not es_admin else "1. Registrar reserva")
         print("2. Consultar historial" if not es_admin else "2. Consultar todas las reservas")
