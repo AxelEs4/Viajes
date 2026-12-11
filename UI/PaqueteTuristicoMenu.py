@@ -88,24 +88,46 @@ def mostrarPaquetes(disponibles=False):
 
 
 def buscarPaquete():
-    os.system("cls")
-    print("----Buscar paquete turístico----")
-    mostrarPaquetes()
-    id_paquete = _leer_entero("Ingrese el ID del paquete: ")
     try:
-        paquete = CRUDPaqueteTuristico.consultar(id_paquete)
-        if paquete:
-            _mostrar([paquete])
-            input("Presione Enter para continuar...")
+        os.system("cls")
+        print("----Buscar paquete turístico----")
+        paquetes = CRUDPaqueteTuristico.consultar_todos()
+        if not paquetes:
+            print("No hay paquetes turísticos registrados.")
+            input("Presione Enter para volver al menú...")
+            return
+        for paquete in paquetes:
+            print(
+                "ID: {0} | Nombre: {1}".format(
+                    paquete.id_paquete,
+                    paquete.nombre,
+                )
+            )
+        id_paquete = _leer_entero(
+            "Ingrese el ID del paquete (0 para cancelar): ",
+            minimo=0,
+        )
+        if id_paquete == 0:
+            print("Operación cancelada.")
         else:
-            print("Paquete no encontrado.")
+            paquete = CRUDPaqueteTuristico.consultar(id_paquete)
+            if paquete:
+                _mostrar([paquete])
+            else:
+                print("Paquete no encontrado.")
     except Exception as error:
         print("No se pudo consultar el paquete: {0}".format(error))
+    input("Presione Enter para volver al menú...")
 
 
 def agregarPaquete():
     os.system("cls")
     print("----Agregar paquete turístico----")
+    inicio = input("Presione Enter para comenzar o escriba 0 para cancelar: ").strip()
+    if inicio == "0":
+        print("Operación cancelada.")
+        input("Presione Enter para volver al menú...")
+        return
     while True:
         nombre = input("Ingrese el nombre del paquete: ").strip()
         try:
@@ -140,9 +162,14 @@ def agregarPaquete():
 def modificarPaquete():
     os.system("cls")
     print("----Modificar paquete turístico----")
-    mostrarPaquetes()
-    id_paquete = _leer_entero("Ingrese el ID del paquete a modificar: ")
     try:
+        paquetes = CRUDPaqueteTuristico.consultar_todos()
+        if not paquetes:
+            print("No hay paquetes turísticos disponibles para modificar.")
+            input("Presione Enter para volver al menú...")
+            return
+        _mostrar(paquetes)
+        id_paquete = _leer_entero("Ingrese el ID del paquete a modificar: ")
         existente = CRUDPaqueteTuristico.consultar(id_paquete)
         if not existente:
             print("Paquete no encontrado.")
@@ -191,9 +218,20 @@ def modificarPaquete():
 def eliminarPaquete():
     os.system("cls")
     print("----Eliminar paquete turístico----")
-    mostrarPaquetes()
-    id_paquete = _leer_entero("Ingrese el ID del paquete a eliminar: ")
     try:
+        paquetes = CRUDPaqueteTuristico.consultar_todos()
+        if not paquetes:
+            print("No hay paquetes turísticos disponibles para eliminar.")
+            input("Presione Enter para volver al menú...")
+            return
+        _mostrar(paquetes)
+        id_paquete = _leer_entero(
+            "Ingrese el ID del paquete a eliminar (0 para cancelar): ",
+            minimo=0,
+        )
+        if id_paquete == 0:
+            print("Operación cancelada.")
+            return
         if CRUDPaqueteTuristico.consultar(id_paquete) is None:
             print("Paquete no encontrado.")
             return

@@ -77,7 +77,13 @@ def buscarDestino():
         if not destinos:
             print("No hay destinos registrados en la lista.")
         else:
-            _mostrar(destinos)
+            for destino in destinos:
+                print(
+                    "ID: {0} | Nombre: {1}".format(
+                        destino.destino_id,
+                        destino.nombre,
+                    )
+                )
         id_destino = _leer_id(
             "Ingrese el ID del destino (0 para cancelar): ",
             permitir_cero=True,
@@ -133,13 +139,18 @@ def modificarDestino():
         os.system("cls")
         print("----Modificar destino----")
         mostrarDestinos()
-        print("Ingrese '0' para cancelar la operación.")
+        print("Seleccione el destino que desea modificar o ingrese '0' para cancelar la operación.")
         id_destino = _leer_id(
             "Ingrese el ID del destino a modificar: ",
             permitir_cero=True,
         )
-        if id_destino == 0:
+        if id_destino != 0 and CRUDDestinos.consultar(id_destino) is None:
+            print("Destino no encontrado.")
+            input("Presione Enter para continuar...")
+            return
+        elif id_destino == 0:
             print("Operación cancelada.")
+            input("Presione Enter para continuar...")
             return
         existente = CRUDDestinos.consultar(id_destino)
         if not existente:
@@ -194,15 +205,28 @@ def eliminarDestino():
             input("Presione Enter para continuar...")
             return
         _mostrar(destinos)
-        id_destino = _leer_id("Ingrese el ID del destino a eliminar: ")
+        id_destino = _leer_id(
+            "Ingrese el ID del destino a eliminar (0 para cancelar): ",
+            permitir_cero=True,
+        )
+        if id_destino != 0:
+            if CRUDDestinos.consultar(id_destino) is None:
+                print("Opción no valido o no existe.")
+                input("Presione Enter para continuar...")
+        if id_destino == 0:
+            print("Operación cancelada.")
+            input("Presione Enter para continuar...")
+            return
         if CRUDDestinos.consultar(id_destino) is None:
             print("Destino no encontrado.")
+            input("Presione Enter para continuar...")
             return
         confirmacion = input(
             "¿Está seguro de eliminar el destino {0}? (s/n): ".format(id_destino)
         ).strip().lower()
         if confirmacion != "s":
             print("Operación cancelada.")
+            input("Presione Enter para continuar...")
             return
         if CRUDDestinos.eliminar(id_destino):
             print("Destino eliminado exitosamente.")
@@ -210,6 +234,7 @@ def eliminarDestino():
             print("No se pudo eliminar el destino.")
     except Exception as error:
         print("Error al eliminar el destino: {0}".format(error))
+        input("Presione Enter para continuar...")
 
 
 def menuDestinos():

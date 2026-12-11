@@ -30,6 +30,7 @@ def _mostrar(reservas):
     os.system("cls")
     if not reservas:
         print("No se encontraron reservas.")
+        input("Presione Enter para continuar...")
         return
     for reserva in reservas:
         print(
@@ -66,6 +67,7 @@ def agregarReserva(id_usuario=None):
         paquetes = CRUDPaqueteTuristico.consultar_disponibles()
         if not paquetes:
             print("No hay paquetes disponibles.")
+            input("Presione Enter para continuar...")
             return
         print("Paquetes disponibles:")
         for paquete in paquetes:
@@ -78,6 +80,10 @@ def agregarReserva(id_usuario=None):
                 )
             )
         id_paquete = _leer_id("Ingrese el ID del paquete: ")
+        if id_paquete not in [p.id_paquete for p in paquetes]:
+            print("Paquete no disponible o no existe.")
+            input("Presione Enter para continuar...")
+            return
         cantidad = _leer_id("Ingrese la cantidad de personas: ")
         reserva = Reserva(
             id_usuario=id_usuario,
@@ -112,10 +118,14 @@ def modificarReserva(id_usuario=None, rol="ADMIN"):
         reserva = _reserva_autorizada(id_reserva, id_usuario, es_admin)
         if reserva is None:
             print("Reserva no encontrada o sin permisos para modificarla.")
+            input("Presione Enter para continuar...")
             return
+            break
         if reserva.estado != "CONFIRMADA":
             print("Solo se pueden modificar reservas confirmadas.")
+            input("Presione Enter para continuar...")
             return
+            break
 
         paquetes = CRUDPaqueteTuristico.consultar_disponibles()
         if paquetes:
