@@ -112,8 +112,10 @@ def mostrarUsuarios():
     if usuarios:
         for usuario in usuarios:
             print(f"ID: {usuario.id_usuario}, Usuario: {usuario.username}, Nombre: {usuario.nombre}, Correo: {usuario.correo}, Teléfono: {usuario.telefono}, Rol: {usuario.rol}")
+            input("Presione Enter para continuar...")
     else:
         print("No se encontraron usuarios.")
+        input("Presione Enter para continuar...")
 
 
 def modificarUsuario():
