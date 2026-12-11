@@ -4,15 +4,18 @@ import Utils.Validaciones as Validaciones
 import os
 
 
-def _leer_id(prompt):
+def _leer_id(prompt, permitir_cero=False):
     while True:
         try:
             id_destino = int(input(prompt))
-            if id_destino > 0:
+            if id_destino > 0 or (permitir_cero and id_destino == 0):
                 return id_destino
         except ValueError:
             pass
-        print("Ingrese un ID numérico mayor que cero.")
+        if permitir_cero:
+            print("Ingrese cero para cancelar o un ID numérico mayor que cero.")
+        else:
+            print("Ingrese un ID numérico mayor que cero.")
 
 
 def _leer_costo(prompt, actual=None):
@@ -25,7 +28,7 @@ def _leer_costo(prompt, actual=None):
         except ValueError:
             print("Ingrese un costo numérico.")
             continue
-        if validar_costo(costo):
+        if Validaciones.validar_costo(costo):
             return costo
         print("El costo debe ser mayor que cero.")
 
@@ -60,23 +63,36 @@ def mostrarDestinos(disponibles=False):
             else CRUDDestinos.consultar_todos()
         )
         _mostrar(destinos)
-        input("Presione Enter para continuar...")
     except Exception as error:
         print("No se pudieron consultar los destinos: {0}".format(error))
+    input("Presione Enter para continuar...")
+
 
 
 def buscarDestino():
-    os.system("cls")
-    print("----Buscar destino----")
-    id_destino = _leer_id("Ingrese el ID del destino: ")
     try:
-        destino = CRUDDestinos.consultar(id_destino)
-        if destino:
-            _mostrar([destino])
+        os.system("cls")
+        print("----Buscar destino----")
+        destinos = CRUDDestinos.consultar_todos()
+        if not destinos:
+            print("No hay destinos registrados en la lista.")
         else:
-            print("Destino no encontrado.")
+            _mostrar(destinos)
+        id_destino = _leer_id(
+            "Ingrese el ID del destino (0 para cancelar): ",
+            permitir_cero=True,
+        )
+        if id_destino == 0:
+            print("Operación cancelada.")
+        else:
+            destino = CRUDDestinos.consultar(id_destino)
+            if destino:
+                _mostrar([destino])
+            else:
+                print("Destino no encontrado.")
     except Exception as error:
         print("No se pudo consultar el destino: {0}".format(error))
+    input("Presione Enter para volver al menú...")
 
 
 def agregarDestino():
@@ -118,12 +134,11 @@ def modificarDestino():
         print("----Modificar destino----")
         mostrarDestinos()
         print("Ingrese '0' para cancelar la operación.")
-        id_destino = _leer_id("Ingrese el ID del destino a modificar: ")
-        id_destino = int(id_destino)
-        if id_destino() != int:
-            print("ID inválido. Debe ser un número entero.")
-            return
-        elif id_destino == 0:
+        id_destino = _leer_id(
+            "Ingrese el ID del destino a modificar: ",
+            permitir_cero=True,
+        )
+        if id_destino == 0:
             print("Operación cancelada.")
             return
         existente = CRUDDestinos.consultar(id_destino)
@@ -172,9 +187,14 @@ def modificarDestino():
 def eliminarDestino():
     os.system("cls")
     print("----Eliminar destino----")
-    mostrarDestinos()
-    id_destino = _leer_id("Ingrese el ID del destino a eliminar: ")
     try:
+        destinos = CRUDDestinos.consultar_todos()
+        if not destinos:
+            print("No hay destinos disponibles para eliminar.")
+            input("Presione Enter para continuar...")
+            return
+        _mostrar(destinos)
+        id_destino = _leer_id("Ingrese el ID del destino a eliminar: ")
         if CRUDDestinos.consultar(id_destino) is None:
             print("Destino no encontrado.")
             return

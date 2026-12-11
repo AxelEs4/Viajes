@@ -109,13 +109,37 @@ def mostrarUsuarios():
     os.system("cls")
     print("----Lista de Usuarios----")
     usuarios = CRUDUsuario.consultar_todos()
-    if usuarios:
-        for usuario in usuarios:
-            print(f"ID: {usuario.id_usuario}, Usuario: {usuario.username}, Nombre: {usuario.nombre}, Correo: {usuario.correo}, Teléfono: {usuario.telefono}, Rol: {usuario.rol}")
-            input("Presione Enter para continuar...")
-    else:
+    if not usuarios:
         print("No se encontraron usuarios.")
         input("Presione Enter para continuar...")
+        return
+
+    administradores = [
+        usuario
+        for usuario in usuarios
+        if str(usuario.rol or "").strip().upper() in ("ADMIN", "ADMINISTRADOR")
+    ]
+    clientes = [
+        usuario
+        for usuario in usuarios
+        if str(usuario.rol or "").strip().upper() == "CLIENTE"
+    ]
+
+    for titulo, usuarios_rol in (
+        ("Administradores", administradores),
+        ("Clientes", clientes),
+    ):
+        print("\n----{0}----".format(titulo))
+        if not usuarios_rol:
+            print("No hay {0}.".format(titulo.lower()))
+            continue
+        for usuario in usuarios_rol:
+            print(
+                f"ID: {usuario.id_usuario}, Usuario: {usuario.username}, "
+                f"Nombre: {usuario.nombre}, Correo: {usuario.correo}, "
+                f"Teléfono: {usuario.telefono}, Rol: {usuario.rol}"
+            )
+    input("Presione Enter para continuar...")
 
 
 def modificarUsuario():
