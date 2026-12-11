@@ -59,11 +59,12 @@ def mostrarReservas(id_usuario=None, rol="CLIENTE"):
 
 
 def agregarReserva(id_usuario=None):
-    print("----Solicitar reserva----")
-    if id_usuario is None:
-        id_usuario = _leer_id("Ingrese el ID del usuario: ")
+    os.system("cls")
 
     try:
+        print("----Solicitar reserva----")
+        if id_usuario is None:
+            id_usuario = _leer_id("Ingrese el ID del usuario: ")
         paquetes = CRUDPaqueteTuristico.consultar_disponibles()
         if not paquetes:
             print("No hay paquetes disponibles.")
@@ -120,13 +121,10 @@ def modificarReserva(id_usuario=None, rol="ADMIN"):
             print("Reserva no encontrada o sin permisos para modificarla.")
             input("Presione Enter para continuar...")
             return
-            break
         if reserva.estado != "CONFIRMADA":
             print("Solo se pueden modificar reservas confirmadas.")
             input("Presione Enter para continuar...")
             return
-            break
-
         paquetes = CRUDPaqueteTuristico.consultar_disponibles()
         if paquetes:
             print("Paquetes disponibles:")
@@ -176,16 +174,29 @@ def modificarReserva(id_usuario=None, rol="ADMIN"):
 
 def cancelarReserva(id_usuario):
     print("----Cancelar reserva----")
-    os.system("cls")    
-    mostrarReservas(id_usuario, "CLIENTE")
-    id_reserva = _leer_id("Ingrese el ID de la reserva a cancelar: ")
+    os.system("cls")
     try:
+        reservas_confirmadas = [
+            reserva
+            for reserva in CRUDReservas.consultar_por_usuario(id_usuario)
+            if reserva.estado == "CONFIRMADA"
+        ]
+        if not reservas_confirmadas:
+            print("No hay reservas para cancelar.")
+            input("Presione Enter para continuar...")
+            return
+
+        print("----Reservas confirmadas----")
+        _mostrar(reservas_confirmadas)
+        id_reserva = _leer_id("Ingrese el ID de la reserva a cancelar: ")
         reserva = _reserva_autorizada(id_reserva, id_usuario)
         if reserva is None:
             print("Reserva no encontrada.")
+            input("Presione Enter para continuar...")
             return
         if reserva.estado == "CANCELADA":
             print("La reserva ya está cancelada.")
+            input("Presione Enter para continuar...")
             return
         reserva.estado = "CANCELADA"
         if CRUDReservas.modificar(reserva):
