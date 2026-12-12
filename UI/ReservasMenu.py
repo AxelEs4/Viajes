@@ -46,7 +46,7 @@ def _mostrar(reservas):
                 reserva.estado,
             )
         )
-        input("Presione Enter para continuar...")
+    input("Presione Enter para continuar...")
 
 
 def mostrarReservas(id_usuario=None, rol="CLIENTE"):

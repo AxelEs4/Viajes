@@ -103,6 +103,7 @@ def buscarUsuario():
         )
     else:
         print("Usuario no encontrado.")
+    input("Presione Enter para continuar...")
 
 
 def mostrarUsuarios():
@@ -154,17 +155,19 @@ def modificarUsuario():
         return
 
     while True:
-        nombre = input("Ingrese el nuevo nombre del usuario: ")
-        if nombre.isalpha():
+        nombre = input("Ingrese el nuevo nombre del usuario: ").strip()
+        try:
+            Validaciones.validar_nombre(nombre)
             break
-        else:
-            print("El nombre debe contener solo letras. Intente nuevamente.")
+        except ValueError as error:
+            print("{0}. Intente nuevamente.".format(error))
     while True:
-        apellido = input("Ingrese el nuevo apellido del usuario: ")
-        if apellido.isalpha():
+        apellido = input("Ingrese el nuevo apellido del usuario: ").strip()
+        try:
+            Validaciones.validar_nombre(apellido)
             break
-        else:
-            print("El apellido debe contener solo letras. Intente nuevamente.")
+        except ValueError as error:
+            print("{0}. Intente nuevamente.".format(error))
     while True:
         username = input("Ingrese el nuevo nombre de la cuenta del Usuario: ").strip()
         if username:
@@ -189,11 +192,13 @@ def modificarUsuario():
             break
         print("La contraseña debe tener 8 caracteres, mayúscula, minúscula y número.")
     while True:
-        rol = int(input("Ingrese el nuevo rol del usuario (1 para administrador, 2 para cliente): "))
-        if rol == 1:
+        rol = input(
+            "Ingrese el nuevo rol del usuario (1 para administrador, 2 para cliente): "
+        ).strip()
+        if rol == "1":
             rol = "administrador"
             break
-        elif rol == 2:
+        elif rol == "2":
             rol = "cliente"
             break
         else:

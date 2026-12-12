@@ -43,6 +43,17 @@ def existe_username(username):
     finally:
         con.desconectar()
 
+def existe_administrador():
+    con = Conexion(host, user, password, db)
+    try:
+        cursor = con.ejecuta_query(
+            "SELECT 1 FROM usuarios WHERE rol=%s LIMIT 1",
+            ("ADMIN",),
+        )
+        return cursor.fetchone() is not None
+    finally:
+        con.desconectar()
+
 
 def consultar_por_username(username):
     con = Conexion(host, user, password, db)

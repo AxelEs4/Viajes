@@ -148,5 +148,6 @@ def validar_cupos_no_negativos(cupos):
         raise ValueError("La cantidad de cupos no puede ser negativa")
 
 def validar_nombre(nombre):
-    if not nombre.isalpha():
-        raise ValueError("El nombre debe contener solo letras")
+    texto = (nombre or "").strip()
+    if not texto or not all(parte.isalpha() for parte in texto.split()):
+        raise ValueError("El nombre debe contener solo letras y espacios")

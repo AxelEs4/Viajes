@@ -134,14 +134,14 @@ def ingresar_usuario():
 
 
 def main():
-    if not CRUDUsuario.existe_username("admin"):
+    if not CRUDUsuario.existe_administrador():
         print("No se encontró un administrador semilla. Creando uno...")
         os.system("python seed_admin.py")
-        if not CRUDUsuario.existe_username("admin"):
+        if not CRUDUsuario.existe_administrador():
             print("No se pudo crear el administrador semilla.")
             return
     else:
-        print("Administrador semilla ya existe.")
+        print("Administrador ya registrado.")
     ingresar_usuario()
 
 

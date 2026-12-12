@@ -15,8 +15,8 @@ def crear_admin_semilla():
     if not validar_correo(ADMIN_EMAIL):
         raise ValueError("El correo del administrador semilla no es válido")
 
-    if CRUDUsuario.existe_username(ADMIN_USERNAME):
-        print(f"El administrador {ADMIN_USERNAME} ya existe; no se modificó.")
+    if CRUDUsuario.existe_administrador():
+        print("Ya existe un administrador registrado; no se creó uno nuevo.")
         return
 
     while True:
