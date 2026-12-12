@@ -29,7 +29,8 @@ def menu_admin(usuario):
         elif opcion == "0":
             return
         else:
-            print("Opción no válida.")
+            print("Tecla inválida. Intente nuevamente.")
+            input("Presione Enter para continuar...")
 
 
 def menu_usuarios(usuario):
@@ -57,7 +58,8 @@ def menu_usuarios(usuario):
             elif opcion == "0":
                 return
             else:
-                print("Opción no válida.")
+                print("Tecla inválida. Intente nuevamente.")
+                input("Presione Enter para continuar...")
         except Exception as error:
             print("No se pudo completar la operación: {0}".format(error))
 
@@ -80,7 +82,8 @@ def menu_cliente(usuario):
         elif opcion == "0":
             return
         else:
-            print("Opción no válida.")
+            print("Tecla inválida. Intente nuevamente.")
+            input("Presione Enter para continuar...")
 
 
 def menu_por_rol(usuario):
@@ -126,7 +129,8 @@ def ingresar_usuario():
         elif opcion == "3":
             return
         else:
-            print("Opción no válida.")
+            print("Tecla inválida. Intente nuevamente.")
+            input("Presione Enter para continuar...")
 
 
 def main():

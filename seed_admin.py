@@ -20,7 +20,9 @@ def crear_admin_semilla():
         return
 
     while True:
-        password = getpass("Ingrese la contraseña del administrador: ")
+        print(f"Antes de iniciar el programa, debe crear un administrador semilla. Lea README.md para más información.\n Usuario: {ADMIN_USERNAME}")
+        print("Recuerde que la contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.")
+        password = getpass("Ingrese una nueva contraseña para el administrador semilla: ")
         confirmacion = getpass("Confirme la contraseña: ")
         if password != confirmacion:
             print("Las contraseñas no coinciden. Intente nuevamente.")
@@ -46,7 +48,9 @@ def crear_admin_semilla():
     print("Administrador semilla creado.")
     print(f"Usuario: {ADMIN_USERNAME}")
     print(f"Correo: {ADMIN_EMAIL}")
-
+    print("Recuerde cambiar las credenciales del administrador semilla después de iniciar sesión.")
+    print("Recuerde Las credenciales del administrador semilla son de uso temporal y deben ser cambiadas inmediatamente después de iniciar sesión.")
+    input("Presione Enter para continuar...")
 
 if __name__ == "__main__":
     crear_admin_semilla()

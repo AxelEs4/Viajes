@@ -261,4 +261,5 @@ def menuDestinos():
         elif opcion == "0":
             return
         else:
-            print("Opción no válida.")
+            print("Tecla inválida. Intente nuevamente.")
+            input("Presione Enter para continuar...")
